@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from .config import Settings
 from .filtering import filter_candidates
 from .ranking import rank_candidates
+from .storage import JsonDiscoveryLedger
 from .x_api import XApiClient
 
 
@@ -40,10 +41,16 @@ def main() -> None:
     candidates = filter_candidates(
         raw_posts, now=now, freshness_minutes=settings.x_reply_freshness_minutes, users=users
     )
-    ranked = rank_candidates(candidates)
+    ledger = JsonDiscoveryLedger(settings.x_reply_discovery_state_file)
+    fresh = [post for post in candidates if not ledger.seen(post.post_id)]
+    for post in fresh:
+        ledger.mark(post.post_id, now=now)
+    ledger.save(now=now)
+
+    ranked = rank_candidates(fresh)
     print(
-        f"Fetched: {len(raw_posts)} | eligible original posts: {len(candidates)} "
-        f"| semantically reviewed: 0"
+        f"Fetched: {len(raw_posts)} | eligible originals: {len(candidates)} "
+        f"| new candidates: {len(fresh)} | semantically reviewed: 0"
     )
     for post, score, reasons in ranked[:20]:
         author = f"@{post.author_username}" if post.author_username else post.author_id or "unknown"
