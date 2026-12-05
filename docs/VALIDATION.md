@@ -30,3 +30,17 @@ authenticates successfully. The workflow publishes no posts, does not refresh
 tokens, and emits only sanitized status codes, not identities or credentials.
 Both probes passing is read-side evidence only: it does not prove write scope,
 reply entitlement, recipient opt-in, durable state, or an operational deployment.
+
+
+## Discovery pre-ranking
+
+The scheduled discovery job uses X Recent Search with a broad English query
+unless an explicit `X_SEARCH_QUERY` repository variable is provided. It rejects
+replies, quotes and reposts using structured relationship fields, enforces the
+10-minute age window, attaches author/public engagement metadata, and ranks
+candidates with transparent deterministic signals.
+
+The score is a **pre-ranking heuristic only**. It is not a semantic judgment
+that a post is excellent, relevant to the account, factually sound, or worth a
+reply. No AI semantic reviewer is wired yet. Candidate quality, author/context
+research, source verification and reply drafting remain unimplemented.
