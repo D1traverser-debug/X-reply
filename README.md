@@ -35,3 +35,19 @@ Copy .env.example to .env locally and configure the required X API credentials. 
 ## Current milestone
 
 M0: repository contract, typed configuration, candidate filtering, deduplication primitives and deterministic tests. The live X adapter and publishing path remain gated until API access and account authorization are verified.
+
+## OAuth 2.0 refresh-token handling
+
+The X OAuth client is implemented in `src/x_reply/oauth.py`. It exchanges
+`X_REFRESH_TOKEN` for a short-lived access token using the configured
+`X_CLIENT_ID` and `X_CLIENT_SECRET`. If X returns a replacement refresh
+token, the client returns it to the caller.
+
+**Important deployment blocker:** GitHub Actions repository secrets are
+read-only to the workflow's default token. A scheduled workflow cannot safely
+overwrite `X_REFRESH_TOKEN` itself. Because X may rotate refresh tokens, do
+not enable unattended publishing until a secure writable secret store is
+connected and refresh-token rotation has been tested end to end. Do not put
+tokens in a public repository, logs, artifacts or caches.
+
+The current workflow remains discovery-only and publishing remains disabled.
