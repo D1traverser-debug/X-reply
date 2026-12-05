@@ -4,7 +4,8 @@
 
 - Offline regression suite: 32 tests passed on the current integration PR head.
 - Python compileall passed on the same PR head.
-- Live read-only GitHub Actions acceptance previously confirmed account identity and recent-search access.
+- Live read-only GitHub Actions acceptance confirmed account identity and recent-search access.
+- First deployment-triggered discovery run fetched 100 posts; 75 passed the 10-minute original-post filters; 148 public post IDs are persisted in the ledger.
 
 ## M0 deterministic checks
 - Original post classification from structured X API fields.
