@@ -27,8 +27,14 @@ def main() -> None:
     if not settings.can_search:
         raise SystemExit("X_BEARER_TOKEN is missing.")
 
+    now = datetime.now(timezone.utc)
+    start_time = (now - __import__("datetime").timedelta(minutes=settings.x_reply_freshness_minutes))
     api = XApiClient(settings.x_bearer_token)
-    payload = api.search_recent_payload(query, max_results=settings.x_reply_max_candidates_per_run)
+    payload = api.search_recent_payload(
+        query,
+        max_results=settings.x_reply_max_candidates_per_run,
+        start_time=start_time.isoformat(timespec="seconds").replace("+00:00", "Z"),
+    )
     raw_posts = payload.get("data") or []
     includes = payload.get("includes") or {}
     users = {
@@ -37,7 +43,6 @@ def main() -> None:
         if isinstance(user, dict) and user.get("id") is not None
     }
 
-    now = datetime.now(timezone.utc)
     candidates = filter_candidates(
         raw_posts, now=now, freshness_minutes=settings.x_reply_freshness_minutes, users=users
     )
