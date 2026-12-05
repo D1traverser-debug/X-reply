@@ -42,8 +42,10 @@ candidates with transparent deterministic signals.
 
 The score is a **pre-ranking heuristic only**. It is not a semantic judgment
 that a post is excellent, relevant to the account, factually sound, or worth a
-reply. No AI semantic reviewer is wired yet. Candidate quality, author/context
-research, source verification and reply drafting remain unimplemented.
+reply. A configurable JSON model adapter, review validator and editorial prompt
+contract now exist, but no provider credentials are configured and no scheduled
+semantic-review call is wired. Candidate quality, author/context research,
+source verification and reply drafting therefore remain unverified.
 
 
 ## Persistent discovery state
@@ -53,3 +55,23 @@ data/discovery_state.json. The scheduled workflow serializes runs and commits
 state only when new candidates are recorded. Entries expire after seven days.
 Corrupt state fails closed rather than silently resetting deduplication.
 The state file contains no OAuth tokens, DMs or private account data.
+
+
+## Current implementation boundary
+
+Implemented in the active integration branch:
+- X Recent Search client with relevancy sort and author/post context fields.
+- Original-post and freshness filtering.
+- Transparent pre-ranking signals (not a final quality decision).
+- Persistent seven-day deduplication using public post IDs only.
+- Configurable model adapter and fail-closed review validator.
+- Reply research standard and structured two-pass prompt contract.
+
+Not yet implemented or independently verified:
+- model-provider credential setup and live semantic-review execution;
+- source-link retrieval and factual verification;
+- account-specific topical-fit calibration from a private, owner-approved profile;
+- opt-in recipient detection and opt-out state;
+- X's prior written approval for an AI reply bot;
+- publish authorization, end-to-end publish test and unattended release;
+- refresh-token rotation persistence for the OAuth account.
