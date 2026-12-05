@@ -1,0 +1,28 @@
+name: scheduled-discovery
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    if: vars.X_REPLY_DISCOVERY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - name: Run read-only discovery
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          X_SEARCH_QUERY: ${{ vars.X_SEARCH_QUERY }}
+          X_REPLY_FRESHNESS_MINUTES: "10"
+          X_REPLY_SCHEDULE_MINUTES: "15"
+        run: python -m x_reply.discover
