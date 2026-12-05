@@ -4,7 +4,7 @@ An owner-controlled X discovery, filtering, research, reply-drafting and publish
 
 ## Current status
 
-This repository contains a verified read-only X account/search integration, scheduled-discovery code, candidate pre-ranking, persistent public-ID deduplication, and a configurable semantic-review adapter. Scheduled execution on main, model-provider execution and publishing are not yet enabled or accepted. Publishing is disabled by default.
+The read-only discovery release is merged to main. It includes scheduled X recent-search discovery every 15 minutes, original-post/freshness filtering, candidate pre-ranking and persistent public-ID deduplication. Semantic review has a connected provider-neutral adapter and fail-closed validator, but no model provider is configured. Automated replies remain disabled by policy and implementation.
 
 ## Operating contract
 
@@ -34,7 +34,7 @@ Copy .env.example to .env locally and configure the required X API credentials. 
 
 ## Current milestone
 
-M1 integration branch: account identity and recent-search access passed a read-only live GitHub Actions run. The discovery path now uses relevance-ranked search, strict original-post/freshness filters, author/post metadata, transparent pre-ranking and persistent seven-day deduplication. Semantic review has a provider-neutral adapter, fail-closed validator and SMS-derived quality contract, but no LLM provider is configured or wired into the scheduled job. Publishing remains disabled.
+M1 read-only discovery release: merged to main as `633dabf7ab8aa483beec69a6f86bbd491548d1c8`. Account identity and recent-search access passed a read-only live GitHub Actions run; the merged revision passed 32 tests and compileall. The 15-minute scheduled workflow is enabled. The first post-merge scheduled discovery run and durable state push still require operational readback. Semantic review is wired as a callable pipeline but no LLM provider is configured or wired into scheduled discovery. Publishing remains disabled.
 
 ## OAuth 2.0 refresh-token handling
 
