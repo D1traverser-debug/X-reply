@@ -12,13 +12,17 @@ from .x_api import XApiClient
 DEFAULT_SEARCH_QUERY = (
     '(AI OR "AI agents" OR "open source" OR developer OR startup OR robotics '
     'OR Solana OR crypto OR semiconductor OR design OR creator) '
-    'lang:en -is:reply -is:retweet -is:quote'
+    'lang:en -is:reply -is:retweet'
 )
+
+
+def resolve_search_query(value: str | None) -> str:
+    return (value or DEFAULT_SEARCH_QUERY).strip()
 
 
 def main() -> None:
     settings = Settings()
-    query = os.environ.get("X_SEARCH_QUERY", DEFAULT_SEARCH_QUERY).strip()
+    query = resolve_search_query(os.environ.get("X_SEARCH_QUERY"))
     if not settings.can_search:
         raise SystemExit("X_BEARER_TOKEN is missing.")
 
