@@ -36,7 +36,7 @@ def parse_candidate(raw: dict[str, Any], users: dict[str, dict[str, Any]] | None
         author_followers=max(0, int(author_metrics.get("followers_count", 0) or 0)),
         author_verified=bool(author.get("verified", False)),
         like_count=max(0, int(post_metrics.get("like_count", 0) or 0)),
-        repost_count=max(0, int(post_metrics.get("retweet_count", 0) or 0)),
+        repost_count=max(0, int(post_metrics.get("repost_count", post_metrics.get("retweet_count", 0)) or 0)),
         reply_count=max(0, int(post_metrics.get("reply_count", 0) or 0)),
         quote_count=max(0, int(post_metrics.get("quote_count", 0) or 0)),
     )
