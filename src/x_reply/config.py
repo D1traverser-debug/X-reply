@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     x_reply_freshness_minutes: int = Field(default=10, ge=1, le=60)
     x_reply_schedule_minutes: int = Field(default=15, ge=5, le=60)
     x_reply_max_candidates_per_run: int = Field(default=30, ge=1, le=100)
+    x_reply_max_replies_per_run: int = Field(default=1, ge=1, le=1)
     x_reply_language: str = "en"
     x_reply_database_path: str = "./data/x_reply.sqlite3"
 
