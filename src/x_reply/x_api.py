@@ -41,7 +41,8 @@ class XApiClient:
             raise XApiError(f"X API GET {path} returned an invalid response shape")
         return payload
 
-    def search_recent_payload(self, query: str, *, max_results: int = 100) -> dict[str, Any]:
+    def search_recent_payload(self, query: str, *, max_results: int = 100,
+                               start_time: str | None = None) -> dict[str, Any]:
         if not query.strip():
             raise ValueError("X search query must not be empty")
         params = {
@@ -50,8 +51,10 @@ class XApiClient:
             "tweet.fields": "author_id,created_at,conversation_id,referenced_tweets,lang,public_metrics,entities,context_annotations,in_reply_to_user_id,possibly_sensitive",
             "expansions": "author_id",
             "user.fields": "username,name,verified,public_metrics,created_at,description",
-            "sort_order": "relevancy",
+            "sort_order": "recency",
         }
+        if start_time:
+            params["start_time"] = start_time
         payload = self._get("/tweets/search/recent", user_context=False, params=params)
         posts = payload.get("data")
         if isinstance(posts, list) and all(isinstance(post, dict) for post in posts):
