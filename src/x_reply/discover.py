@@ -43,9 +43,10 @@ def main() -> None:
     )
     ledger = JsonDiscoveryLedger(settings.x_reply_discovery_state_file)
     fresh = [post for post in candidates if not ledger.seen(post.post_id)]
-    for post in fresh:
-        ledger.mark(post.post_id, now=now)
-    ledger.save(now=now)
+    if fresh:
+        for post in fresh:
+            ledger.mark(post.post_id, now=now)
+        ledger.save(now=now)
 
     ranked = rank_candidates(fresh)
     print(
