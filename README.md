@@ -38,16 +38,15 @@ M1 integration branch: account identity and recent-search access passed a read-o
 
 ## OAuth 2.0 refresh-token handling
 
-The X OAuth client is implemented in `src/x_reply/oauth.py`. It exchanges
-`X_REFRESH_TOKEN` for a short-lived access token using the configured
-`X_CLIENT_ID` and `X_CLIENT_SECRET`. If X returns a replacement refresh
-token, the client returns it to the caller.
+The X OAuth client is implemented in `src/x_reply/oauth.py`. The
+`python -m x_reply.refresh_auth` command exchanges the current refresh token,
+exports the short-lived access token through GitHub Actions' GITHUB_ENV, and
+stores any rotated refresh token using AES-GCM encryption in
+`data/oauth_refresh_state.enc`. The encryption key is derived from the
+GitHub-only X_CLIENT_SECRET, so the ciphertext can be committed to this public
+repository without exposing the token. The command never prints token values.
 
-**Important deployment blocker:** GitHub Actions repository secrets are
-read-only to the workflow's default token. A scheduled workflow cannot safely
-overwrite `X_REFRESH_TOKEN` itself. Because X may rotate refresh tokens, do
-not enable unattended publishing until a secure writable secret store is
-connected and refresh-token rotation has been tested end to end. Do not put
-tokens in a public repository, logs, artifacts or caches.
-
-The current workflow remains discovery-only and publishing remains disabled.
+**Not yet live-verified:** the refresh endpoint, token rotation, encrypted-state
+commit and next-run restore lifecycle have not been exercised against X. Do not
+enable unattended publishing until that end-to-end path is tested. The current
+scheduled workflow remains read-only and does not refresh or publish.
