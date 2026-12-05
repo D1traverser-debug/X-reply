@@ -2,6 +2,7 @@ name: scheduled-discovery
 
 on:
   workflow_dispatch:
+  # Code/config changes trigger one immediate read-only run; state-only commits do not.
   push:
     branches: [main]
     paths:
