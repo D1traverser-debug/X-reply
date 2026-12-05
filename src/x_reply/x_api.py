@@ -33,31 +33,45 @@ class XApiClient:
             raise XApiError(f"X API request failed: {exc.__class__.__name__}") from exc
         if response.status_code >= 400:
             raise XApiError(f"X API GET {path} failed: HTTP {response.status_code}")
-        return response.json()
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise XApiError(f"X API GET {path} returned invalid JSON") from exc
+        if not isinstance(payload, dict):
+            raise XApiError(f"X API GET {path} returned an invalid response shape")
+        return payload
 
-    def search_recent(self, query: str, *, max_results: int = 100) -> list[dict[str, Any]]:
+    def search_recent_payload(self, query: str, *, max_results: int = 100) -> dict[str, Any]:
         if not query.strip():
             raise ValueError("X search query must not be empty")
         params = {
             "query": query,
             "max_results": max(10, min(max_results, 100)),
-            "tweet.fields": "author_id,created_at,conversation_id,referenced_tweets,lang,public_metrics",
+            "tweet.fields": "author_id,created_at,conversation_id,referenced_tweets,lang,public_metrics,entities",
             "expansions": "author_id",
-            "user.fields": "username,name,verified",
+            "user.fields": "username,name,verified,public_metrics,created_at,description",
         }
         payload = self._get("/tweets/search/recent", user_context=False, params=params)
         posts = payload.get("data")
         if isinstance(posts, list) and all(isinstance(post, dict) for post in posts):
-            return posts
+            return payload
         meta = payload.get("meta")
         if posts is None and not payload.get("errors") and isinstance(meta, dict):
             if type(meta.get("result_count")) is int and meta["result_count"] == 0:
-                return []
+                return payload
         raise XApiError("X recent search returned no verifiable results payload")
+
+    def search_recent(self, query: str, *, max_results: int = 100) -> list[dict[str, Any]]:
+        payload = self.search_recent_payload(query, max_results=max_results)
+        posts = payload.get("data")
+        return posts if isinstance(posts, list) else []
 
     def get_authenticated_user(self) -> dict[str, Any]:
         payload = self._get("/users/me", user_context=True, params={"user.fields": "id,name,username"})
-        return payload.get("data", {})
+        user = payload.get("data")
+        if not isinstance(user, dict):
+            raise XApiError("X /users/me returned no user object")
+        return user
 
     def create_reply(self, source_post_id: str, text: str) -> str:
         if not self.user_access_token:
@@ -78,7 +92,10 @@ class XApiClient:
             raise XApiError(f"X reply request failed: {exc.__class__.__name__}") from exc
         if response.status_code >= 400:
             raise XApiError(f"X reply creation failed: HTTP {response.status_code}")
-        reply_id = response.json().get("data", {}).get("id")
+        try:
+            reply_id = response.json().get("data", {}).get("id")
+        except (ValueError, AttributeError) as exc:
+            raise XApiError("X reply creation returned an invalid response") from exc
         if not reply_id:
             raise XApiError("X returned no reply ID; reconcile before retrying")
         return str(reply_id)
