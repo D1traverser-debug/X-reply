@@ -1,7 +1,7 @@
 """Read-only discovery and transparent candidate pre-ranking."""
 
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .config import Settings
 from .filtering import filter_candidates
@@ -28,7 +28,7 @@ def main() -> None:
         raise SystemExit("X_BEARER_TOKEN is missing.")
 
     now = datetime.now(timezone.utc)
-    start_time = (now - __import__("datetime").timedelta(minutes=settings.x_reply_freshness_minutes))
+    start_time = now - timedelta(minutes=settings.x_reply_freshness_minutes)
     api = XApiClient(settings.x_bearer_token)
     payload = api.search_recent_payload(
         query,
