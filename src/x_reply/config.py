@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     x_reply_max_replies_per_run: int = Field(default=1, ge=1, le=1)
     x_reply_language: str = "en"
     x_reply_database_path: str = "./data/x_reply.sqlite3"
+    x_reply_discovery_state_file: str = "./data/discovery_state.json"
 
     @property
     def can_search(self) -> bool:
