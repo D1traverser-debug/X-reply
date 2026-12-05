@@ -12,6 +12,13 @@ class CandidatePost:
     created_at: datetime
     conversation_id: str | None = None
     permalink: str | None = None
+    author_username: str | None = None
+    author_followers: int = 0
+    author_verified: bool = False
+    like_count: int = 0
+    repost_count: int = 0
+    reply_count: int = 0
+    quote_count: int = 0
 
 
 @dataclass(frozen=True)
