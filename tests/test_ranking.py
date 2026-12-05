@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 
+import pytest
+
 from x_reply.filtering import filter_candidates
-from x_reply.ranking import rank_candidates
+from x_reply.ranking import rank_candidates, screening_score
 
 
 NOW = datetime(2026, 12, 6, 12, 0, tzinfo=timezone.utc)
@@ -41,3 +43,11 @@ def test_ranker_is_transparent_and_deterministic():
     assert ranked[0][0].post_id == "high"
     assert "observed_engagement" in ranked[0][2]
     assert ranked[0][1] > ranked[1][1]
+
+
+def test_pre_ranker_caps_score_and_reports_only_observed_signals():
+    post = filter_candidates([raw("x", likes=1000000, reposts=100000)], now=NOW)[0]
+    score, reasons = screening_score(post)
+    assert 0 <= score <= 100
+    assert "observed_engagement" in reasons
+    assert "excellent" not in " ".join(reasons)
