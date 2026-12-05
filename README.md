@@ -4,7 +4,7 @@ An owner-controlled X discovery, filtering, research, reply-drafting and publish
 
 ## Current status
 
-This repository starts as an engineering scaffold. Live X API access, account authorization, scheduler execution and real publishing are **not yet validated**. Publishing is disabled by default.
+This repository contains a verified read-only X account/search integration, scheduled-discovery code, candidate pre-ranking, persistent public-ID deduplication, and a configurable semantic-review adapter. Scheduled execution on main, model-provider execution and publishing are not yet enabled or accepted. Publishing is disabled by default.
 
 ## Operating contract
 
@@ -34,7 +34,7 @@ Copy .env.example to .env locally and configure the required X API credentials. 
 
 ## Current milestone
 
-M0: repository contract, typed configuration, candidate filtering, deduplication primitives and deterministic tests. The live X adapter and publishing path remain gated until API access and account authorization are verified.
+M1 integration branch: account identity and recent-search access passed a read-only live GitHub Actions run. The discovery path now uses relevance-ranked search, strict original-post/freshness filters, author/post metadata, transparent pre-ranking and persistent seven-day deduplication. Semantic review has a provider-neutral adapter, fail-closed validator and SMS-derived quality contract, but no LLM provider is configured or wired into the scheduled job. Publishing remains disabled.
 
 ## OAuth 2.0 refresh-token handling
 
