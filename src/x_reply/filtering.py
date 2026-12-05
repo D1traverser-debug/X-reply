@@ -8,8 +8,10 @@ from .models import CandidatePost
 
 def is_original_post(raw: dict[str, Any]) -> bool:
     """Accept only standalone posts; reject reply, quote and repost relations."""
-    refs = raw.get("referenced_tweets", [])
+    refs = raw.get("referenced_tweets", raw.get("referenced_posts", []))
     if not isinstance(refs, list) or refs:
+        return False
+    if raw.get("in_reply_to_user_id"):
         return False
     conversation_id = raw.get("conversation_id")
     post_id = raw.get("id")
