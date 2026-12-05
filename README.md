@@ -34,7 +34,7 @@ Copy .env.example to .env locally and configure the required X API credentials. 
 
 ## Current milestone
 
-M1 read-only discovery release: merged to main as `633dabf7ab8aa483beec69a6f86bbd491548d1c8`. Account identity and recent-search access passed a read-only live GitHub Actions run; the merged revision passed 32 tests and compileall. The 15-minute scheduled workflow is enabled. The first post-merge scheduled discovery run and durable state push still require operational readback. Semantic review is wired as a callable pipeline but no LLM provider is configured or wired into scheduled discovery. Publishing remains disabled.
+M1 read-only discovery release: merged to main. The deployment-triggered read-only run succeeded: X Recent Search returned 100 posts, 75 passed original-post and 10-minute freshness filters, and 148 public post IDs are now persisted in the seven-day deduplication ledger. The discovery workflow is active on a 15-minute schedule. Recurring cron execution still needs its first scheduled-run observation. The same main revision passed 32 tests and compileall. Semantic review is callable but no LLM provider is configured or wired into scheduled discovery. Publishing remains disabled.
 
 ## OAuth 2.0 refresh-token handling
 
