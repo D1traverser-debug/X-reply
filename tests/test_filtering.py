@@ -53,3 +53,8 @@ def test_malformed_candidate_does_not_abort_remaining_candidates():
     posts = [{**raw("bad", NOW), "created_at": 123}, {**raw("naive", NOW), "created_at": "2026-12-06T12:00:00"},
              raw("good", NOW)]
     assert [x.post_id for x in filter_candidates(posts, now=NOW)] == ["good"]
+
+
+def test_rejects_reply_and_quote_using_alternate_relation_fields():
+    assert not is_original_post(raw("4", NOW, in_reply_to_user_id="parent"))
+    assert not is_original_post(raw("5", NOW, referenced_posts=[{"id": "parent"}]))
