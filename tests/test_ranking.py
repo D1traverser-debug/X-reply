@@ -18,7 +18,7 @@ def raw(post_id, likes=0, reposts=0, replies=0, text="A useful original post wit
         "conversation_id": post_id,
         "public_metrics": {
             "like_count": likes,
-            "retweet_count": reposts,
+            "repost_count": reposts,
             "reply_count": replies,
             "quote_count": 0,
         },
