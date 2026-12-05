@@ -8,7 +8,10 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     x_bearer_token: str = ""
-    x_user_access_token: str = ""
+    x_access_token: str = ""
+    x_refresh_token: str = ""
+    x_client_id: str = ""
+    x_client_secret: str = ""
     x_reply_publish_enabled: bool = False
     x_reply_freshness_minutes: int = Field(default=10, ge=1, le=60)
     x_reply_schedule_minutes: int = Field(default=15, ge=5, le=60)
@@ -22,5 +25,9 @@ class Settings(BaseSettings):
         return bool(self.x_bearer_token)
 
     @property
+    def can_refresh_user_token(self) -> bool:
+        return bool(self.x_client_id and self.x_client_secret and self.x_refresh_token)
+
+    @property
     def can_publish(self) -> bool:
-        return self.x_reply_publish_enabled and bool(self.x_user_access_token)
+        return self.x_reply_publish_enabled and bool(self.x_access_token)
