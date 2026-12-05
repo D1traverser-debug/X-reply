@@ -1,0 +1,5 @@
+# Replace these examples with the exact themes/keywords you want monitored.
+# Keep the file free of credentials and private account data.
+search_query: ""
+language: en
+excluded_terms: []
