@@ -1,4 +1,4 @@
-"""Minimal X API v2 client for recent search and gated reply creation."""
+"""X API v2 client for public discovery and authenticated account actions."""
 
 from typing import Any
 
@@ -12,43 +12,66 @@ class XApiError(RuntimeError):
 class XApiClient:
     BASE_URL = "https://api.x.com/2"
 
-    def __init__(self, bearer_token: str, user_access_token: str = "", timeout: float = 20.0):
+    def __init__(self, bearer_token: str = "", user_access_token: str = "", timeout: float = 20.0):
         self.bearer_token = bearer_token
         self.user_access_token = user_access_token
         self.timeout = timeout
 
+    def _get(self, path: str, *, user_context: bool, params: dict[str, Any] | None = None) -> dict[str, Any]:
+        token = self.user_access_token if user_context else self.bearer_token
+        label = "user access token" if user_context else "bearer token"
+        if not token:
+            raise XApiError(f"X {label} is not configured")
+        try:
+            response = httpx.get(
+                f"{self.BASE_URL}{path}",
+                params=params,
+                headers={"Authorization": f"Bearer {token}"},
+                timeout=self.timeout,
+            )
+        except httpx.HTTPError as exc:
+            raise XApiError(f"X API request failed: {exc.__class__.__name__}") from exc
+        if response.status_code >= 400:
+            raise XApiError(f"X API GET {path} failed: HTTP {response.status_code}")
+        return response.json()
+
     def search_recent(self, query: str, *, max_results: int = 100) -> list[dict[str, Any]]:
-        if not self.bearer_token:
-            raise XApiError("X_BEARER_TOKEN is not configured")
+        if not query.strip():
+            raise ValueError("X search query must not be empty")
         params = {
             "query": query,
             "max_results": max(10, min(max_results, 100)),
-            "tweet.fields": "author_id,created_at,conversation_id,referenced_tweets,lang",
+            "tweet.fields": "author_id,created_at,conversation_id,referenced_tweets,lang,public_metrics",
             "expansions": "author_id",
-            "user.fields": "username,name",
+            "user.fields": "username,name,verified",
         }
-        headers = {"Authorization": f"Bearer {self.bearer_token}"}
-        with httpx.Client(timeout=self.timeout) as client:
-            response = client.get(f"{self.BASE_URL}/tweets/search/recent", params=params, headers=headers)
-        if response.status_code >= 400:
-            raise XApiError(f"X recent search failed: HTTP {response.status_code}: {response.text[:500]}")
-        payload = response.json()
+        payload = self._get("/tweets/search/recent", user_context=False, params=params)
         return payload.get("data", [])
+
+    def get_authenticated_user(self) -> dict[str, Any]:
+        payload = self._get("/users/me", user_context=True, params={"user.fields": "id,name,username"})
+        return payload.get("data", {})
 
     def create_reply(self, source_post_id: str, text: str) -> str:
         if not self.user_access_token:
-            raise XApiError("X_USER_ACCESS_TOKEN is not configured")
-        headers = {
-            "Authorization": f"Bearer {self.user_access_token}",
-            "Content-Type": "application/json",
-        }
-        body = {"text": text, "reply": {"in_reply_to_tweet_id": source_post_id}}
-        with httpx.Client(timeout=self.timeout) as client:
-            response = client.post(f"{self.BASE_URL}/tweets", headers=headers, json=body)
+            raise XApiError("X_ACCESS_TOKEN is not configured")
+        if not source_post_id or not text.strip():
+            raise ValueError("source_post_id and reply text are required")
+        try:
+            response = httpx.post(
+                f"{self.BASE_URL}/tweets",
+                headers={
+                    "Authorization": f"Bearer {self.user_access_token}",
+                    "Content-Type": "application/json",
+                },
+                json={"text": text, "reply": {"in_reply_to_tweet_id": source_post_id}},
+                timeout=self.timeout,
+            )
+        except httpx.HTTPError as exc:
+            raise XApiError(f"X reply request failed: {exc.__class__.__name__}") from exc
         if response.status_code >= 400:
-            raise XApiError(f"X reply creation failed: HTTP {response.status_code}: {response.text[:500]}")
-        data = response.json().get("data", {})
-        reply_id = data.get("id")
+            raise XApiError(f"X reply creation failed: HTTP {response.status_code}")
+        reply_id = response.json().get("data", {}).get("id")
         if not reply_id:
-            raise XApiError("X accepted the request but returned no reply ID; reconcile before retrying")
+            raise XApiError("X returned no reply ID; reconcile before retrying")
         return str(reply_id)
