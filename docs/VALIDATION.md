@@ -1,5 +1,11 @@
 # Validation plan
 
+## Verified checks
+
+- Offline regression suite: 32 tests passed on the current integration PR head.
+- Python compileall passed on the same PR head.
+- Live read-only GitHub Actions acceptance previously confirmed account identity and recent-search access.
+
 ## M0 deterministic checks
 - Original post classification from structured X API fields.
 - Exact 10-minute freshness boundary.
@@ -7,7 +13,7 @@
 - Stable post-ID deduplication.
 - Publishing disabled by default.
 
-## M1 integration checks (not yet run)
+## M1 integration checks
 - X recent-search response parsing.
 - Pagination and rate-limit handling.
 - Correct author and post metadata expansion.
@@ -15,7 +21,7 @@
 - Post creation response and reply ID persistence.
 - Timeout reconciliation without duplicate publishing.
 
-## M2 operational checks (not yet run)
+## M2 operational checks (not yet accepted)
 - Scheduled execution cadence and delayed-run recovery.
 - Durable ledger across workflow runs.
 - Candidate quality and source fidelity review.
@@ -75,3 +81,11 @@ Not yet implemented or independently verified:
 - X's prior written approval for an AI reply bot;
 - publish authorization, end-to-end publish test and unattended release;
 - refresh-token rotation persistence for the OAuth account.
+
+
+## Policy release gate
+
+See [X_AUTOMATION_COMPLIANCE.md](X_AUTOMATION_COMPLIANCE.md). The initial
+release is read-only discovery. Automated replies to arbitrary keyword-search
+results are prohibited as unsolicited automation. AI-powered automated reply
+deployment additionally requires prior written and explicit X approval.
