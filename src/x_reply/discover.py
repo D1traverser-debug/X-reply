@@ -1,28 +1,52 @@
-"""Read-only discovery command. It never publishes."""
+"""Read-only discovery and transparent candidate pre-ranking."""
 
+import os
 from datetime import datetime, timezone
 
 from .config import Settings
 from .filtering import filter_candidates
+from .ranking import rank_candidates
 from .x_api import XApiClient
+
+
+DEFAULT_SEARCH_QUERY = (
+    '(AI OR "AI agents" OR "open source" OR developer OR startup OR robotics '
+    'OR Solana OR crypto OR semiconductor OR design OR creator) '
+    'lang:en -is:reply -is:retweet -is:quote'
+)
 
 
 def main() -> None:
     settings = Settings()
-    query = __import__("os").environ.get("X_SEARCH_QUERY", "").strip()
-    if not query:
-        raise SystemExit("X_SEARCH_QUERY is empty; configure the intended topics before discovery.")
+    query = os.environ.get("X_SEARCH_QUERY", DEFAULT_SEARCH_QUERY).strip()
     if not settings.can_search:
         raise SystemExit("X_BEARER_TOKEN is missing.")
+
     api = XApiClient(settings.x_bearer_token)
-    raw_posts = api.search_recent(query, max_results=settings.x_reply_max_candidates_per_run)
+    payload = api.search_recent_payload(query, max_results=settings.x_reply_max_candidates_per_run)
+    raw_posts = payload.get("data") or []
+    includes = payload.get("includes") or {}
+    users = {
+        str(user.get("id")): user
+        for user in includes.get("users", [])
+        if isinstance(user, dict) and user.get("id") is not None
+    }
+
     now = datetime.now(timezone.utc)
     candidates = filter_candidates(
-        raw_posts, now=now, freshness_minutes=settings.x_reply_freshness_minutes
+        raw_posts, now=now, freshness_minutes=settings.x_reply_freshness_minutes, users=users
     )
-    print(f"Fetched: {len(raw_posts)} | eligible originals: {len(candidates)}")
-    for post in candidates:
-        print(f"{post.post_id}\t{post.created_at.isoformat()}\t{post.permalink}\t{post.text[:240]}")
+    ranked = rank_candidates(candidates)
+    print(
+        f"Fetched: {len(raw_posts)} | eligible original posts: {len(candidates)} "
+        f"| semantically reviewed: 0"
+    )
+    for post, score, reasons in ranked[:20]:
+        author = f"@{post.author_username}" if post.author_username else post.author_id or "unknown"
+        print(
+            f"{score:05.2f}\t{author}\t{post.post_id}\t{post.created_at.isoformat()}\t"
+            f"{','.join(reasons)}\t{post.permalink}\t{post.text[:240]}"
+        )
 
 
 if __name__ == "__main__":
