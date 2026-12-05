@@ -44,3 +44,12 @@ The score is a **pre-ranking heuristic only**. It is not a semantic judgment
 that a post is excellent, relevant to the account, factually sound, or worth a
 reply. No AI semantic reviewer is wired yet. Candidate quality, author/context
 research, source verification and reply drafting remain unimplemented.
+
+
+## Persistent discovery state
+
+Scheduled discovery stores only public source-post IDs and UTC timestamps in
+data/discovery_state.json. The scheduled workflow serializes runs and commits
+state only when new candidates are recorded. Entries expire after seven days.
+Corrupt state fails closed rather than silently resetting deduplication.
+The state file contains no OAuth tokens, DMs or private account data.
