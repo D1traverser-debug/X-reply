@@ -47,9 +47,10 @@ class XApiClient:
         params = {
             "query": query,
             "max_results": max(10, min(max_results, 100)),
-            "tweet.fields": "author_id,created_at,conversation_id,referenced_tweets,lang,public_metrics,entities",
+            "tweet.fields": "author_id,created_at,conversation_id,referenced_tweets,lang,public_metrics,entities,context_annotations,in_reply_to_user_id,possibly_sensitive",
             "expansions": "author_id",
             "user.fields": "username,name,verified,public_metrics,created_at,description",
+            "sort_order": "relevancy",
         }
         payload = self._get("/tweets/search/recent", user_context=False, params=params)
         posts = payload.get("data")
