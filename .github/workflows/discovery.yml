@@ -6,7 +6,7 @@ on:
     - cron: "*/15 * * * *"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: x-reply-discovery
@@ -28,4 +28,14 @@ jobs:
           X_SEARCH_QUERY: ${{ vars.X_SEARCH_QUERY }}
           X_REPLY_FRESHNESS_MINUTES: "10"
           X_REPLY_MAX_CANDIDATES_PER_RUN: "100"
+          X_REPLY_DISCOVERY_STATE_FILE: data/discovery_state.json
         run: python -m x_reply.discover
+      - name: Persist public post-ID deduplication state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/discovery_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update discovery deduplication state"
+            git push
+          fi
