@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     x_reply_max_replies_per_run: int = Field(default=1, ge=1, le=1)
     x_reply_language: str = "en"
     x_reply_database_path: str = "./data/x_reply.sqlite3"
+    x_reply_discovery_state_file: str = "./data/discovery_state.json"
+    x_reply_oauth_state_file: str = "./data/oauth_refresh_state.enc"
+    llm_api_key: str = ""
+    llm_model: str = ""
+    llm_base_url: str = "https://api.openai.com/v1"
+    x_ai_reply_approved: bool = False
 
     @property
     def can_search(self) -> bool:

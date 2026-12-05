@@ -2,6 +2,11 @@ name: verify-x-auth
 
 on:
   workflow_dispatch:
+    inputs:
+      expected_username:
+        description: Expected X username (never enter credentials)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -20,7 +25,5 @@ jobs:
         env:
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
-          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
-          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_EXPECTED_USERNAME: ${{ inputs.expected_username }}
         run: python -m x_reply.verify_auth
