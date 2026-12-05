@@ -47,3 +47,39 @@ def validate_review(payload: dict[str, Any], *, recipient_opted_in: bool,
         if min(scores[field] for field in SCORE_FIELDS) < 4:
             return {**payload, "final_decision": "DRAFT_ONLY"}
     return payload
+
+
+def review_candidate(candidate: Any, model_client: Any, *, recipient_opted_in: bool,
+                     x_ai_reply_approved: bool, context: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Run the two-pass editorial prompt and enforce non-model authorization gates."""
+    from pathlib import Path
+
+    prompt_path = Path(__file__).resolve().parents[2] / "prompts" / "reply_research_contract.md"
+    try:
+        system_prompt = prompt_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise ReviewValidationError("reply research prompt is unavailable") from exc
+
+    source = {
+        "post_id": candidate.post_id,
+        "text": candidate.text,
+        "url": candidate.permalink,
+        "created_at": candidate.created_at.isoformat(),
+        "author_id": candidate.author_id,
+        "author_username": candidate.author_username,
+        "author_followers": candidate.author_followers,
+        "author_verified": candidate.author_verified,
+        "public_metrics": {
+            "likes": candidate.like_count,
+            "reposts": candidate.repost_count,
+            "replies": candidate.reply_count,
+            "quotes": candidate.quote_count,
+        },
+        "context": context or {},
+    }
+    model_result = model_client.evaluate(system_prompt, source)
+    return validate_review(
+        model_result,
+        recipient_opted_in=recipient_opted_in,
+        x_ai_reply_approved=x_ai_reply_approved,
+    )
