@@ -21,3 +21,12 @@
 - Candidate quality and source fidelity review.
 - End-to-end authorized test account publishing.
 - Owner-confirmed acceptance before enabling unattended publishing.
+
+## Read-only credential acceptance
+
+Run `verify-x-auth` with the expected X username. The account and recent-search
+probes are independent. A mismatch fails acceptance, even if an access token
+authenticates successfully. The workflow publishes no posts, does not refresh
+tokens, and emits only sanitized status codes, not identities or credentials.
+Both probes passing is read-side evidence only: it does not prove write scope,
+reply entitlement, recipient opt-in, durable state, or an operational deployment.

@@ -46,7 +46,14 @@ class XApiClient:
             "user.fields": "username,name,verified",
         }
         payload = self._get("/tweets/search/recent", user_context=False, params=params)
-        return payload.get("data", [])
+        posts = payload.get("data")
+        if isinstance(posts, list) and all(isinstance(post, dict) for post in posts):
+            return posts
+        meta = payload.get("meta")
+        if posts is None and not payload.get("errors") and isinstance(meta, dict):
+            if type(meta.get("result_count")) is int and meta["result_count"] == 0:
+                return []
+        raise XApiError("X recent search returned no verifiable results payload")
 
     def get_authenticated_user(self) -> dict[str, Any]:
         payload = self._get("/users/me", user_context=True, params={"user.fields": "id,name,username"})

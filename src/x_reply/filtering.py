@@ -8,14 +8,12 @@ from .models import CandidatePost
 
 def is_original_post(raw: dict[str, Any]) -> bool:
     """Accept only standalone posts; reject reply, quote and repost relations."""
-    refs = raw.get("referenced_tweets") or []
-    if refs:
+    refs = raw.get("referenced_tweets", [])
+    if not isinstance(refs, list) or refs:
         return False
     conversation_id = raw.get("conversation_id")
     post_id = raw.get("id")
-    if conversation_id and post_id and conversation_id != post_id:
-        return False
-    return True
+    return bool(post_id and conversation_id == post_id and raw.get("author_id"))
 
 
 def parse_candidate(raw: dict[str, Any]) -> CandidatePost:
@@ -49,7 +47,9 @@ def filter_candidates(
             continue
         try:
             candidate = parse_candidate(raw)
-        except (KeyError, TypeError, ValueError):
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+        if candidate.created_at.utcoffset() is None:
             continue
         if within_freshness_window(candidate, now=now, freshness_minutes=freshness_minutes):
             result.append(candidate)
